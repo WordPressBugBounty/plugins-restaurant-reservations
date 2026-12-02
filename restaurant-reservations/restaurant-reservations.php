@@ -3,7 +3,7 @@
  * Plugin Name: Five Star Restaurant Reservations - WordPress Booking Plugin
  * Plugin URI: http://www.fivestarplugins.com/plugins/five-star-restaurant-reservations/
  * Description: Restaurant reservations made easy. Accept bookings online. Quickly confirm or reject reservations, send email notifications, set booking times and more.
- * Version: 2.10.0
+ * Version: 2.10.1
  * Requires at least: 6.0
  * Requires PHP: 8.0
  * License: GPLv3
@@ -62,7 +62,7 @@ class rtbInit {
 	public function __construct() {
 
 		// Common strings
-		define( 'RTB_VERSION', '2.10.0' );
+		define( 'RTB_VERSION', '2.10.1' );
 		define( 'RTB_PAID_RUNTIME_API', 1 );
 		require_once __DIR__ . '/includes/PaidFeatures.class.php';
 		add_action( 'plugins_loaded', array( 'rtbPaidFeatures', 'boot' ), 9 );

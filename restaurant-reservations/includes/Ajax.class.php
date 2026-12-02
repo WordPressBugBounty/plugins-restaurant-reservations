@@ -124,7 +124,8 @@ if ( !class_exists( 'rtbAJAX' ) ) {
 				rtbHelper::bad_nonce_ajax();
 			}
 
-			$email = isset($_POST['booking_email']) ? sanitize_email( $_POST['booking_email'] ) : '';
+			$email = is_string( $_POST['booking_email'] ?? null ) ? trim( wp_unslash( $_POST['booking_email'] ) ) : '';
+			$email = strlen( $email ) <= 254 && is_email( $email ) ? $email : '';
 			$code = isset($_POST['booking_code']) ? sanitize_text_field( $_POST['booking_code'] ) : '';
 
 			if ( ! $email ) {
@@ -150,14 +151,16 @@ if ( !class_exists( 'rtbAJAX' ) ) {
 			$bookings = array();
 			$booking_ids = $wpdb->get_results(
 				$wpdb->prepare("
-					SELECT `post_id` FROM `{$wpdb->postmeta}` WHERE `meta_key` = 'rtb' AND `meta_value` LIKE %s", 
-					'%' . $email . '%'
+					SELECT `post_id` FROM `{$wpdb->postmeta}` WHERE `meta_key` = 'rtb' AND LOWER(`meta_value`) LIKE %s",
+					'%' . $wpdb->esc_like( serialize( strtolower( $email ) ) ) . '%'
 				)
 			);
 
 			foreach ( $booking_ids as $booking_id ) {
 				$booking = new rtbBooking();
-				if ( $booking->load_post( $booking_id->post_id ) ) {
+				// A candidate SQL match may also come from another field in the serialized metadata.
+				if ( $booking->load_post( $booking_id->post_id ) && is_string( $booking->email ) &&
+					0 === strcasecmp( $booking->email, $email ) ) {
 					$booking_date = (new DateTime($booking->date, wp_timezone()))->format('U');
 					if ( in_array($booking->post_status, ['pending', 'payment_pending', 'payment_failed', 'confirmed'] ) and time() < $booking_date ) {
 						if ( $booking->cancellation_code == $code or ! empty( $rtb_controller->settings->get_setting( 'disable-cancellation-code-required' ) ) ) {
